@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Invoice - Action Tour Guide</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 40px 20px;
+            color: #2c3e50;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Animated Background */
+        .bg-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .circle {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            animation: float 15s infinite ease-in-out;
+        }
+
+        .circle:nth-child(1) { width: 80px; height: 80px; top: 10%; left: 10%; animation-delay: 0s; }
+        .circle:nth-child(2) { width: 60px; height: 60px; top: 60%; left: 80%; animation-delay: 2s; }
+        .circle:nth-child(3) { width: 100px; height: 100px; top: 80%; left: 20%; animation-delay: 4s; }
+        .circle:nth-child(4) { width: 50px; height: 50px; top: 30%; left: 70%; animation-delay: 1s; }
+        .circle:nth-child(5) { width: 70px; height: 70px; top: 50%; left: 50%; animation-delay: 3s; }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(0deg); opacity: 0.3; }
+            50% { transform: translateY(-30px) rotate(180deg); opacity: 0.6; }
+        }
+
+        .invoice-container {
+            position: relative;
+            z-index: 1;
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            border-radius: 20px;
+            overflow: hidden;
+            animation: slideIn 0.8s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Header with Gradient Animation */
+        .invoice-header {
+            background: linear-gradient(135deg, #1e3a5f 0%, #2c5282 50%, #1a365d 100%);
+            background-size: 200% 200%;
+            animation: gradientShift 8s ease infinite;
+            color: white;
+            padding: 50px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        @keyframes gradientShift {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: relative;
+            z-index: 2;
+        }
+
+        .invoice-title {
+            font-size: 48px;
+            font-weight: 800;
+            letter-spacing: 3px;
+            text-shadow: 2px 2px 10px rgba(0, 0, 0, 0.3);
+            animation: pulse 2s infinite ease-in-out;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.03); }
+        }
+
+        .date-badge {
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            padding: 20px 30px;
+            border-radius: 15px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .date-badge:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+        }
+
+        .date-label {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            opacity: 0.9;
+            margin-bottom: 5px;
+        }
+
+        .date-value {
+            font-size: 22px;
+            font-weight: 700;
+        }
+
+        /* Decorative Header Elements */
+        .header-decoration {
+            position: absolute;
+            width: 300px;
+            height: 300px;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            border-radius: 50%;
+            top: -150px;
+            right: -100px;
+            animation: rotate 20s linear infinite;
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        /* Body Section */
+        .invoice-body {
+            padding: 50px;
+        }
+
+        /* Parties Section with Cards */
+        .parties-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 50px;
+        }
+
+        .party-card {
+            background: linear-gradient(135deg, #f7fafc 0%, #edf2f7 100%);
+            padding: 30px;
+            border-radius: 15px;
+            border-left: 5px solid #1e3a5f;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .party-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(30, 58, 95, 0.05) 0%, transparent 100%);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .party-card:hover::before {
+            opacity: 1;
+        }
+
+        .party-card:hover {
+            transform: translateY(-10px) scale(1.02);
+            box-shadow: 0 15px 35px rgba(30, 58, 95, 0.2);
+            border-left-color: #667eea;
+        }
+
+        .party-label {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: #718096;
+            margin-bottom: 15px;
+            font-weight: 700;
+        }
+
+        .party-name {
+            font-size: 24px;
+            font-weight: 800;
+            color: #1e3a5f;
+            margin-bottom: 12px;
+            position: relative;
+        }
+
+        .party-address {
+            font-size: 14px;
+            line-height: 1.9;
+            color: #4a5568;
+        }
+
+        /* Interactive Table */
+        .table-wrapper {
+            overflow-x: auto;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.05);
+            margin-bottom: 40px;
+        }
+
+        .invoice-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+        }
+
+        .invoice-table thead {
+            background: linear-gradient(135deg, #1e3a5f 0%, #2c5282 100%);
+            color: white;
+        }
+
+        .invoice-table thead th {
+            padding: 20px 15px;
+            text-align: left;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            font-weight: 700;
+            position: sticky;
+            top: 0;
+        }
+
+        .invoice-table thead th:last-child {
+            text-align: right;
+        }
+
+        .invoice-table tbody tr {
+            background: white;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .invoice-table tbody tr::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            bottom: 0;
+            width: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            transition: width 0.4s ease;
+        }
+
+        .invoice-table tbody tr:hover::after {
+            width: 100%;
+        }
+
+        .invoice-table tbody tr:hover {
+            background: linear-gradient(135deg, #f7fafc 0%, #edf2f7 100%);
+            transform: scale(1.01);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+        }
+
+        .invoice-table tbody td {
+            padding: 25px 15px;
+            border-bottom: 1px solid #f1f5f9;
+            font-size: 15px;
+            color: #2d3748;
+        }
+
+        .invoice-table tbody td:last-child {
+            text-align: right;
+            font-weight: 700;
+            color: #1e3a5f;
+            font-size: 17px;
+        }
+
+        .tour-name {
+            font-weight: 700;
+            color: #1e3a5f;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .tour-icon {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border-radius: 50%;
+            animation: blink 2s infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+
+        /* Totals Section */
+        .totals-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            margin-top: 50px;
+        }
+
+        .payment-info-card {
+            background: linear-gradient(135deg, #1e3a5f 0%, #2c5282 100%);
+            padding: 30px;
+            border-radius: 20px;
+            color: white;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.4s ease;
+        }
+
+        .payment-info-card::before {
+            content: '💳';
+            position: absolute;
+            font-size: 120px;
+            opacity: 0.1;
+            right: -20px;
+            bottom: -20px;
+            transition: all 0.4s ease;
+        }
+
+        .payment-info-card:hover::before {
+            transform: rotate(15deg) scale(1.1);
+            opacity: 0.15;
+        }
+
+        .payment-info-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(30, 58, 95, 0.4);
+        }
+
+        .payment-title {
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 20px;
+            font-weight: 700;
+            opacity: 0.9;
+        }
+
+        .payment-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            font-size: 14px;
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .payment-row:hover {
+            background: rgba(255, 255, 255, 0.05);
+            padding-left: 10px;
+        }
+
+        .payment-label {
+            font-weight: 600;
+            opacity: 0.8;
+        }
+
+        .payment-value {
+            font-weight: 700;
+        }
+
+        /* Grand Total Card */
+        .totals-card {
+            background: linear-gradient(135deg, #f7fafc 0%, #edf2f7 100%);
+            padding: 30px;
+            border-radius: 20px;
+            border: 2px solid #e2e8f0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .subtotal-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 15px 0;
+            font-size: 16px;
+            color: #4a5568;
+            border-bottom: 2px solid #e2e8f0;
+            margin-bottom: 20px;
+        }
+
+        .grand-total-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 25px;
+            background: linear-gradient(135deg, #1e3a5f 0%, #2c5282 100%);
+            border-radius: 15px;
+            margin-top: 20px;
+            animation: totalPulse 3s infinite;
+        }
+
+        @keyframes totalPulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(30, 58, 95, 0.4); }
+            50% { box-shadow: 0 0 20px 10px rgba(30, 58, 95, 0); }
+        }
+
+        .grand-total-label {
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: white;
+            font-weight: 700;
+        }
+
+        .grand-total-value {
+            font-size: 36px;
+            font-weight: 800;
+            color: white;
+            text-shadow: 2px 2px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Action Buttons */
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin: 40px 0;
+        }
+
+        .btn {
+            padding: 15px 35px;
+            border: none;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        .btn:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.5);
+        }
+
+        .btn-secondary {
+            background: white;
+            color: #1e3a5f;
+            border: 2px solid #1e3a5f;
+        }
+
+        .btn-secondary:hover {
+            background: #1e3a5f;
+            color: white;
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(30, 58, 95, 0.3);
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 40px;
+            background: linear-gradient(135deg, #f7fafc 0%, #edf2f7 100%);
+        }
+
+        .thank-you {
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 4px;
+            color: #1e3a5f;
+            font-weight: 800;
+            animation: fadeInOut 3s infinite;
+        }
+
+        @keyframes fadeInOut {
+            0%, 100% { opacity: 0.6; }
+            50% { opacity: 1; }
+        }
+
+        /* Tooltip */
+        .tooltip {
+            position: relative;
+            display: inline-block;
+        }
+
+        .tooltip .tooltiptext {
+            visibility: hidden;
+            width: 200px;
+            background-color: #1e3a5f;
+            color: white;
+            text-align: center;
+            padding: 10px;
+            border-radius: 8px;
+            position: absolute;
+            z-index: 1;
+            bottom: 125%;
+            left: 50%;
+            margin-left: -100px;
+            opacity: 0;
+            transition: opacity 0.3s;
+            font-size: 12px;
+        }
+
+        .tooltip:hover .tooltiptext {
+            visibility: visible;
+            opacity: 1;
+        }
+
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+            }
+            
+            .invoice-container {
+                box-shadow: none;
+                border-radius: 0;
+            }
+
+            .action-buttons {
+                display: none;
+            }
+
+            .bg-animation {
+                display: none;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .parties-section,
+            .totals-section {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+
+            .invoice-title {
+                font-size: 32px;
+            }
+
+            .action-buttons {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Animated Background -->
+    <div class="bg-animation">
+        <div class="circle"></div>
+        <div class="circle"></div>
+        <div class="circle"></div>
+        <div class="circle"></div>
+        <div class="circle"></div>
+    </div>
+
+    <div class="invoice-container">
+        <!-- Header -->
+        <div class="invoice-header">
+            <div class="header-decoration"></div>
+            <div class="header-content">
+                <h1 class="invoice-title">INVOICE</h1>
+                <div class="date-badge tooltip">
+                    <div class="date-label">DATE</div>
+                    <div class="date-value" id="currentDate">10 April 2026</div>
+                    <span class="tooltiptext">Invoice generated today</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Body -->
+        <div class="invoice-body">
+            <!-- From/To Section -->
+            <div class="parties-section">
+                <div class="party-card">
+                    <div class="party-label">FROM</div>
+                    <div class="party-name">Hammad Rabbani</div>
+                    <div class="party-address">
+                        6/609 Aman Ekta CHS, MMRDA Powai<br>
+                        Near L and T Gate No 6, JVLR<br>
+                        Andheri East, Mumbai - 400072
+                    </div>
+                </div>
+
+                <div class="party-card">
+                    <div class="party-label">TO</div>
+                    <div class="party-name">Action Tour Guide</div>
+                    <div class="party-address">
+                        Plot No. 369, 3rd Floor, Sarla Park<br>
+                        Marol Maroshi Road, Andheri East<br>
+                        Mumbai - 400059
+                    </div>
+                </div>
+            </div>
+
+            <!-- Invoice Table -->
+            <div class="table-wrapper">
+                <table class="invoice-table">
+                    <thead>
+                        <tr>
+                            <th>TOUR NAME</th>
+                            <th>STOPS</th>
+                            <th>RATE (₹)</th>
+                            <th>TOTAL (₹)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td class="tour-name">
+                                <span class="tour-icon"></span>
+                                Washington D.C. Driving Tour
+                            </td>
+                            <td>56</td>
+                            <td>35</td>
+                            <td>1960.00</td>
+                        </tr>
+                        <tr>
+                            <td class="tour-name">
+                                <span class="tour-icon"></span>
+                                Western Coastline
+                            </td>
+                            <td>62</td>
+                            <td>35</td>
+                            <td>2170.00</td>
+                        </tr>
+                        <tr>
+                            <td class="tour-name">
+                                <span class="tour-icon"></span>
+                                Ring of Kerry (Forward)
+                            </td>
+                            <td>207</td>
+                            <td>35</td>
+                            <td>7245.00</td>
+                        </tr>
+                        <tr>
+                            <td class="tour-name">
+                                <span class="tour-icon"></span>
+                                Ring of Kerry (Reverse)
+                            </td>
+                            <td>199</td>
+                            <td>35</td>
+                            <td>6965.00</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Totals Section -->
+            <div class="totals-section">
+                <!-- Payment Information -->
+                <div class="payment-info-card">
+                    <div class="payment-title">Payment Information</div>
+                    <div class="payment-row">
+                        <span class="payment-label">Account:</span>
+                        <span class="payment-value">Hammadrabbani N. M.</span>
+                    </div>
+                    <div class="payment-row">
+                        <span class="payment-label">Bank:</span>
+                        <span class="payment-value">ICICI</span>
+                    </div>
+                    <div class="payment-row">
+                        <span class="payment-label">IFSC:</span>
+                        <span class="payment-value">ICIC0001205</span>
+                    </div>
+                    <div class="payment-row">
+                        <span class="payment-label">Number:</span>
+                        <span class="payment-value">120501508563</span>
+                    </div>
+                </div>
+
+                <!-- Totals -->
+                <div class="totals-card">
+                    <div class="subtotal-row">
+                        <span>Subtotal</span>
+                        <span>₹18,340.00</span>
+                    </div>
+                    <div class="grand-total-row">
+                        <span class="grand-total-label">Grand Total</span>
+                        <span class="grand-total-value">₹18,340.00</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="action-buttons">
+                <button class="btn btn-primary" onclick="window.print()">
+                    📄 Download PDF
+                </button>
+                <button class="btn btn-secondary" onclick="shareInvoice()">
+                    📧 Share Invoice
+                </button>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            <div class="thank-you">THANK YOU!</div>
+        </div>
+    </div>
+
+    <script>
+        // Set today's date
+        const today = new Date();
+        const options = { day: '2-digit', month: 'long', year: 'numeric' };
+        const formattedDate = today.toLocaleDateString('en-GB', options);
+        document.getElementById('currentDate').textContent = formattedDate;
+
+        // Share function
+        function shareInvoice() {
+            if (navigator.share) {
+                navigator.share({
+                    title: 'Invoice - Action Tour Guide',
+                    text: 'Invoice for ₹18,340.00',
+                    url: window.location.href
+                }).catch(err => console.log('Error sharing:', err));
+            } else {
+                alert('Share functionality not supported on this browser');
+            }
+        }
+
+        // Add ripple effect to buttons
+        document.querySelectorAll('.btn').forEach(button => {
+            button.addEventListener('click', function(e) {
+                let ripple = document.createElement('span');
+                ripple.classList.add('ripple');
+                this.appendChild(ripple);
+                
+                setTimeout(() => ripple.remove(), 600);
+            });
+        });
+    </script>
+</body>
+</html>
